@@ -1,4 +1,5 @@
 using SisPadoca.View;
+using System.Diagnostics;
 
 namespace SisPadoca
 {
@@ -17,7 +18,7 @@ namespace SisPadoca
         private void timer1_Tick(object sender, EventArgs e)
         {
             DateTime Local = DateTime.Now;
-            TssDataHora.Text = Local.ToString();
+            TssDataHora.Text = Local.ToString();            
         }
 
         private void clientesToolStripMenuItem_Click(object sender, EventArgs e)
@@ -37,7 +38,33 @@ namespace SisPadoca
 
         private void FrmPrincipal_Load(object sender, EventArgs e)
         {
+            string usuario = Environment.UserName;        // ex.: "joao"
+            string dominio = Environment.UserDomainName;  // domínio ou nome do PC
+            string maquina = Environment.MachineName;     // nome do computador
+            TtsUsuario.Text = " | Usuário: "+ usuario + " | Estação: " + maquina;
+        }
 
+        private void calculadoraToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "calc.exe",
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Não foi possível abrir a calculadora:\n" + ex.Message,
+                    "Erro", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        private void clientesToolStripMenuItem1_Click(object sender, EventArgs e)
+        {
+            RltClientes rltClientes = new RltClientes();
+            rltClientes.ShowDialog();
         }
     }
-}
+}    
+

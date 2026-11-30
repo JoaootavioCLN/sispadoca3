@@ -49,18 +49,15 @@
             MtbCPF = new MaskedTextBox();
             LblCPF = new Label();
             BtnEditar = new Button();
-            TxbCidade = new TextBox();
-            dgvClientes = new DataGridView();
-            TxbBusca = new TextBox();
-            LblBusca = new Label();
             BtnSalvar = new Button();
-            ((System.ComponentModel.ISupportInitialize)dgvClientes).BeginInit();
+            CmbCidades = new ComboBox();
+            BtnListar = new Button();
             SuspendLayout();
             // 
             // BtnFechar
             // 
             BtnFechar.Font = new Font("Tahoma", 12F);
-            BtnFechar.Location = new Point(432, 382);
+            BtnFechar.Location = new Point(432, 460);
             BtnFechar.Name = "BtnFechar";
             BtnFechar.Size = new Size(100, 50);
             BtnFechar.TabIndex = 12;
@@ -71,7 +68,7 @@
             // BtnExcluir
             // 
             BtnExcluir.Font = new Font("Tahoma", 12F);
-            BtnExcluir.Location = new Point(432, 447);
+            BtnExcluir.Location = new Point(432, 382);
             BtnExcluir.Name = "BtnExcluir";
             BtnExcluir.Size = new Size(100, 50);
             BtnExcluir.TabIndex = 13;
@@ -166,6 +163,7 @@
             CmbEstado.Name = "CmbEstado";
             CmbEstado.Size = new Size(151, 27);
             CmbEstado.TabIndex = 7;
+            CmbEstado.SelectedIndexChanged += CmbEstado_SelectedIndexChanged;
             // 
             // DtpDataNasc
             // 
@@ -267,46 +265,10 @@
             BtnEditar.UseVisualStyleBackColor = true;
             BtnEditar.Click += btnSalvar_Click;
             // 
-            // TxbCidade
-            // 
-            TxbCidade.Font = new Font("Tahoma", 12F);
-            TxbCidade.Location = new Point(216, 326);
-            TxbCidade.Name = "TxbCidade";
-            TxbCidade.Size = new Size(316, 27);
-            TxbCidade.TabIndex = 8;
-            // 
-            // dgvClientes
-            // 
-            dgvClientes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvClientes.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvClientes.Location = new Point(575, 128);
-            dgvClientes.Name = "dgvClientes";
-            dgvClientes.Size = new Size(657, 369);
-            dgvClientes.TabIndex = 82;
-            dgvClientes.CellClick += dgvClientes_CellClick;
-            // 
-            // TxbBusca
-            // 
-            TxbBusca.Font = new Font("Tahoma", 12F);
-            TxbBusca.Location = new Point(575, 83);
-            TxbBusca.Name = "TxbBusca";
-            TxbBusca.Size = new Size(479, 27);
-            TxbBusca.TabIndex = 83;
-            // 
-            // LblBusca
-            // 
-            LblBusca.AutoSize = true;
-            LblBusca.Font = new Font("Tahoma", 12F);
-            LblBusca.Location = new Point(575, 52);
-            LblBusca.Name = "LblBusca";
-            LblBusca.Size = new Size(49, 19);
-            LblBusca.TabIndex = 84;
-            LblBusca.Text = "Busca";
-            // 
             // BtnSalvar
             // 
             BtnSalvar.Font = new Font("Tahoma", 12F);
-            BtnSalvar.Location = new Point(279, 382);
+            BtnSalvar.Location = new Point(298, 382);
             BtnSalvar.Name = "BtnSalvar";
             BtnSalvar.Size = new Size(100, 50);
             BtnSalvar.TabIndex = 11;
@@ -314,16 +276,35 @@
             BtnSalvar.UseVisualStyleBackColor = true;
             BtnSalvar.Click += btnSalvar_Click;
             // 
+            // CmbCidades
+            // 
+            CmbCidades.Font = new Font("Tahoma", 12F);
+            CmbCidades.FormattingEnabled = true;
+            CmbCidades.Location = new Point(216, 326);
+            CmbCidades.Name = "CmbCidades";
+            CmbCidades.Size = new Size(316, 27);
+            CmbCidades.TabIndex = 85;
+            // 
+            // BtnListar
+            // 
+            BtnListar.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            BtnListar.Location = new Point(298, 460);
+            BtnListar.Name = "BtnListar";
+            BtnListar.Size = new Size(100, 50);
+            BtnListar.TabIndex = 86;
+            BtnListar.Text = "Listar";
+            BtnListar.UseVisualStyleBackColor = true;
+            BtnListar.Click += BtnListar_Click;
+            // 
             // FrmClientes
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.Lavender;
-            ClientSize = new Size(1244, 499);
+            ClientSize = new Size(583, 537);
+            Controls.Add(BtnListar);
+            Controls.Add(CmbCidades);
             Controls.Add(BtnSalvar);
-            Controls.Add(LblBusca);
-            Controls.Add(TxbBusca);
-            Controls.Add(dgvClientes);
             Controls.Add(BtnFechar);
             Controls.Add(BtnExcluir);
             Controls.Add(BtnNovo);
@@ -345,13 +326,10 @@
             Controls.Add(MtbCPF);
             Controls.Add(LblCPF);
             Controls.Add(BtnEditar);
-            Controls.Add(TxbCidade);
             Name = "FrmClientes";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Cadastro de Clientes";
-            WindowState = FormWindowState.Maximized;
-            Load += FrmClientes_Load;
-            ((System.ComponentModel.ISupportInitialize)dgvClientes).EndInit();
+            Load += FrmClientes_LoadAsync;
             ResumeLayout(false);
             PerformLayout();
         }
@@ -379,10 +357,8 @@
         private MaskedTextBox MtbCPF;
         private Label LblCPF;
         private Button BtnEditar;
-        private TextBox TxbCidade;
-        private DataGridView dgvClientes;
-        private TextBox TxbBusca;
-        private Label LblBusca;
         private Button BtnSalvar;
+        private ComboBox CmbCidades;
+        private Button BtnListar;
     }
 }

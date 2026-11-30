@@ -27,7 +27,7 @@ namespace SisPadoca.View
         {
             if (progresso < 100)
             {
-                progresso += 2;
+                progresso += 5;
 
                 if (progresso > 100)
                 {

@@ -1,22 +1,22 @@
-﻿using MySql.Data.MySqlClient;
-using SisPadoca.Controller;
+﻿using SisPadoca.Controller;
 using SisPadoca.Model;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
+using System.Text.Json;
 
 namespace SisPadoca.View
 {
     public partial class FrmClientes : Form
     {
         private readonly ClienteController _controller = new ClienteController();
+        private static readonly HttpClient _http = new HttpClient();
+        private static readonly JsonSerializerOptions _json =
+            new() { PropertyNameCaseInsensitive = true };
+
         public FrmClientes()
         {
             InitializeComponent();
+            CmbEstado.SelectedIndexChanged += CmbEstado_SelectedIndexChanged;
+            CmbEstado.DropDownStyle = ComboBoxStyle.DropDownList;
+            CmbEstado.DropDownStyle = ComboBoxStyle.DropDownList;            
         }
 
         private void BtnFechar_Click(object sender, EventArgs e)
@@ -24,7 +24,7 @@ namespace SisPadoca.View
             this.Close();
         }
 
-        private void FrmClientes_Load(object sender, EventArgs e)
+        private async void FrmClientes_LoadAsync(object sender, EventArgs e)
         {
             string erro;
             if (!new Conexao().Testar(out erro))
@@ -32,12 +32,49 @@ namespace SisPadoca.View
                 MessageBox.Show("Falha na conexão:\n" + erro, "Erro",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            CarregarGrid();
+
+            await CarregarEstadosAsync();
         }
 
-        private void CarregarGrid()
+        private async Task CarregarEstadosAsync()
         {
-            dgvClientes.DataSource = _controller.Listar();
+            try
+            {
+                var url = "https://servicodados.ibge.gov.br/api/v1/localidades/estados?orderBy=nome";
+                var json = await _http.GetStringAsync(url);
+                var estados = JsonSerializer.Deserialize<List<Estado>>(json, _json);
+
+                CmbEstado.DisplayMember = "Sigla";
+                CmbEstado.ValueMember = "Sigla";
+                CmbEstado.DataSource = estados;
+                CmbEstado.SelectedIndex = -1;
+            }
+            catch (Exception ex)
+            {
+                // ex.ToString() mostra a InnerException com a causa real do SSL
+                MessageBox.Show("Erro ao carregar UFs:\n" + ex.ToString());
+            }
+        }
+        private async void CmbEstado_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (CmbEstado.SelectedValue is not string uf) return;
+
+            try
+            {
+                CmbCidades.DataSource = null;
+                var url = $"https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios?orderBy=nome";
+                var json = await _http.GetStringAsync(url);
+                var cidades = JsonSerializer.Deserialize<List<Municipio>>(json, _json);
+
+                CmbCidades.DisplayMember = "Nome";
+                CmbCidades.ValueMember = "Id";
+                CmbCidades.DataSource = cidades;
+                CmbCidades.Text = "";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erro ao carregar cidades: " + ex.Message);
+            }
         }
 
         private void btnSalvar_Click(object sender, EventArgs e)
@@ -50,8 +87,8 @@ namespace SisPadoca.View
                 Data_Nasc = Convert.ToDateTime(DtpDataNasc.Text.Trim()),
                 Celular = MtbCelular.Text,
                 Email = TxbEmail.Text.Trim(),
-                Cep = MtbCEP.Text.Trim(),                
-                Cidade = TxbCidade.Text.Trim(),
+                Cep = MtbCEP.Text.Trim(),
+                Cidade = CmbCidades.Text.Trim(),
                 Estado = CmbEstado.Text.Trim()
             };
 
@@ -62,9 +99,13 @@ namespace SisPadoca.View
                 MessageBox.Show(erro, "Atenção", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            CarregarGrid();
+            else
+            {
+                MessageBox.Show("Registro salvo com sucesso!!!", "Confirmação",
+                MessageBoxButtons.OK);                
+            }
+            LimparCampos(this);
         }
-
 
         private void btnBuscar_Click(object sender, EventArgs e)
         {
@@ -94,15 +135,10 @@ namespace SisPadoca.View
             MtbCPF.Focus();
             BtnExcluir.Enabled = false;
             BtnEditar.Enabled = false;
-            BtnSalvar.Enabled = true;            
+            BtnSalvar.Enabled = true;
         }
 
         private void BtnEditar_Click(object sender, EventArgs e)
-        {
-            
-        }
-
-        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
         }
@@ -120,32 +156,43 @@ namespace SisPadoca.View
                 MessageBox.Show(erro);
                 return;
             }
-
-            CarregarGrid();
-            //LimparCampos();
-
         }
 
-        private void dgvClientes_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void BtnListar_Click(object sender, EventArgs e)
         {
-            if (e.RowIndex < 0) return;
-            var linha = dgvClientes.Rows[e.RowIndex];
+            RltClientes relatorio = new RltClientes();
+            relatorio.Show();
+            LimparCampos(this);
+        }
 
-            if (linha != null)
+        private void LimparCampos(Control container)
+        {
+            foreach (Control c in container.Controls)
             {
-                MtbCPF.Text = linha.Cells["cpf"].Value?.ToString() ?? "";
-                TxbNome.Text = linha.Cells["nome"].Value?.ToString() ?? "";
-                CmbSexo.SelectedItem = linha.Cells["sexo"].Value?.ToString();
+                switch (c)
+                {
+                    case TextBox txt:
+                        txt.Clear();
+                        break;
+                    case MaskedTextBox msk:
+                        msk.Clear();
+                        break;
+                    case ComboBox cmb:
+                        cmb.SelectedIndex = -1;
+                        break;
+                    case CheckBox chk:
+                        chk.Checked = false;
+                        break;                    
+                    case DateTimePicker dtp:
+                        dtp.Value = DateTime.Today;
+                        break;                    
+                }
 
-                if (linha.Cells["data_nasc"].Value != null && linha.Cells["data_nasc"].Value != DBNull.Value)
-                    DtpDataNasc.Value = Convert.ToDateTime(linha.Cells["data_nasc"].Value);
-
-                MtbCelular.Text = linha.Cells["celular"].Value?.ToString() ?? "";
-                TxbEmail.Text = linha.Cells["email"].Value?.ToString() ?? "";
-                MtbCEP.Text = linha.Cells["cep"].Value?.ToString() ?? "";
-                TxbCidade.Text = linha.Cells["cidade"].Value?.ToString() ?? "";
-                CmbEstado.Text = linha.Cells["estado"].Value?.ToString() ?? "";                
+                // Percorre controles dentro de Panel, GroupBox, TabPage etc.
+                if (c.HasChildren)
+                    LimparCampos(c);
             }
         }
     }
 }
+
