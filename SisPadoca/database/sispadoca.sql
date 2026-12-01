@@ -17,7 +17,7 @@ SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,N
 -- -----------------------------------------------------
 -- Schema sispadoca
 -- -----------------------------------------------------
-CREATE SCHEMA IF NOT EXISTS sispadoca DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci ;
+CREATE SCHEMA IF NOT EXISTS sispadoca DEFAULT CHARACTER SET utf8mb4;
 USE sispadoca ;
 
 -- -----------------------------------------------------
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS sispadoca.clientes (
   email VARCHAR(50) NOT NULL,
   cep CHAR(8) NOT NULL,  
   cidade VARCHAR(60) NOT NULL,
-  estado CHAR(2) NOT NULL,  
+  estado CHAR(100) NOT NULL,  
   PRIMARY KEY (cpf)
 );  
 

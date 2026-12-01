@@ -192,6 +192,7 @@
             BtnFechar.TabIndex = 15;
             BtnFechar.Text = "Fechar";
             BtnFechar.UseVisualStyleBackColor = true;
+            BtnFechar.Click += BtnFechar_Click;
             // 
             // FrmProdutos
             // 

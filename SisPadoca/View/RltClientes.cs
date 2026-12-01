@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
+﻿
 using SisPadoca.Controller;
 using SisPadoca.Model;
 
@@ -12,7 +6,11 @@ namespace SisPadoca.View
 {
     public partial class RltClientes : Form
     {
-        private readonly ClienteController _controller = new ClienteController();
+        private readonly ClienteController _controller =
+            new ClienteController();
+
+        public string CPFSelecionado { get; private set; }
+
         public RltClientes()
         {
             InitializeComponent();
@@ -21,45 +19,142 @@ namespace SisPadoca.View
         private void RltClientes_Load(object sender, EventArgs e)
         {
             string erro;
+
             if (!new Conexao().Testar(out erro))
             {
-                MessageBox.Show("Falha na conexão:\n" + erro, "Erro",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    "Falha na conexão:\n" + erro,
+                    "Erro",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
+
             CarregarGrid();
         }
+
         private void CarregarGrid()
         {
             dgvClientes.DataSource = _controller.Listar();
         }
 
-        private void BtnFechar_Click(object sender, EventArgs e)
+        private string ObterCPFSelecionado()
         {
-            this.Close();
+            if (dgvClientes.CurrentRow == null ||
+                dgvClientes.CurrentRow.IsNewRow)
+                return null;
+
+            return dgvClientes.CurrentRow.Cells["cpf"].Value?.ToString();
         }
 
-        /*private void dgvClientes_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void BtnBuscar_Click(object sender, EventArgs e)
         {
-            var cliente = new Cliente();
+            string nome = TxbBusca.Text.Trim();
 
-            if (e.RowIndex < 0) return;
-            var linha = dgvClientes.Rows[e.RowIndex];
-
-            if (linha != null)
+            if (string.IsNullOrWhiteSpace(nome))
             {
-                MtbCPF.Text = linha.Cells["cpf"].Value?.ToString() ?? "";
-                TxbNome.Text = linha.Cells["nome"].Value?.ToString() ?? "";
-                CmbSexo.SelectedItem = linha.Cells["sexo"].Value?.ToString();
-
-                if (linha.Cells["data_nasc"].Value != null && linha.Cells["data_nasc"].Value != DBNull.Value)
-                    DtpDataNasc.Value = Convert.ToDateTime(linha.Cells["data_nasc"].Value);
-
-                MtbCelular.Text = linha.Cells["celular"].Value?.ToString() ?? "";
-                TxbEmail.Text = linha.Cells["email"].Value?.ToString() ?? "";
-                MtbCEP.Text = linha.Cells["cep"].Value?.ToString() ?? "";
-                CmbCidades.Text = linha.Cells["cidade"].Value?.ToString() ?? "";
-                CmbEstado.Text = linha.Cells["estado"].Value?.ToString() ?? "";
+                CarregarGrid();
+                return;
             }
-        } */
+
+            try
+            {
+                dgvClientes.DataSource = _controller.Buscar(nome);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Erro ao buscar clientes: " + ex.Message,
+                    "Erro",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private void BtnEditar_Click(object sender, EventArgs e)
+        {
+            string cpf = ObterCPFSelecionado();
+
+            if (string.IsNullOrWhiteSpace(cpf))
+            {
+                MessageBox.Show("Selecione um cliente para editar.");
+                return;
+            }
+
+            CPFSelecionado = cpf;
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+
+        private void BtnExcluir_Click(object sender, EventArgs e)
+        {
+            string cpf = ObterCPFSelecionado();
+
+            if (string.IsNullOrWhiteSpace(cpf))
+            {
+                MessageBox.Show("Selecione um cliente para excluir.");
+                return;
+            }
+
+            DialogResult resposta = MessageBox.Show(
+                "Deseja realmente excluir este cliente?",
+                "Confirmação",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (resposta != DialogResult.Yes)
+                return;
+
+            string erro = _controller.Excluir(cpf);
+
+            if (erro != null)
+            {
+                MessageBox.Show(
+                    erro,
+                    "Erro",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return;
+            }
+
+            MessageBox.Show(
+                "Cliente excluído com sucesso!",
+                "Confirmação",
+                MessageBoxButtons.OK);
+
+            CarregarGrid();
+        }
+
+        private void BtnFechar_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Control | Keys.E))
+            {
+                if (dgvClientes.ContainsFocus)
+                    BtnEditar_Click(BtnEditar, EventArgs.Empty);
+
+                return true;
+            }
+
+            if (keyData == Keys.Delete)
+            {
+                if (dgvClientes.ContainsFocus)
+                    BtnExcluir_Click(BtnExcluir, EventArgs.Empty);
+
+                return true;
+            }
+
+            if (keyData == (Keys.Control | Keys.F))
+            {
+                TxbBusca.Focus();
+                TxbBusca.SelectAll();
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
     }
 }

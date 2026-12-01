@@ -18,7 +18,7 @@ namespace SisPadoca
         private void timer1_Tick(object sender, EventArgs e)
         {
             DateTime Local = DateTime.Now;
-            TssDataHora.Text = Local.ToString();            
+            TssDataHora.Text = Local.ToString();
         }
 
         private void clientesToolStripMenuItem_Click(object sender, EventArgs e)
@@ -41,7 +41,7 @@ namespace SisPadoca
             string usuario = Environment.UserName;        // ex.: "joao"
             string dominio = Environment.UserDomainName;  // domínio ou nome do PC
             string maquina = Environment.MachineName;     // nome do computador
-            TtsUsuario.Text = " | Usuário: "+ usuario + " | Estação: " + maquina;
+            TtsUsuario.Text = " | Usuário: " + usuario + " | Estação: " + maquina;
         }
 
         private void calculadoraToolStripMenuItem_Click(object sender, EventArgs e)
@@ -64,6 +64,42 @@ namespace SisPadoca
         {
             RltClientes rltClientes = new RltClientes();
             rltClientes.ShowDialog();
+        }
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == (Keys.Control | Keys.N))
+            {
+                clientesToolStripMenuItem_Click(
+                    clientesToolStripMenuItem, EventArgs.Empty);
+
+                return true;
+            }
+
+            if (keyData == (Keys.Control | Keys.L))
+            {
+                clientesToolStripMenuItem1_Click(
+                    clientesToolStripMenuItem1, EventArgs.Empty);
+
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        private void tutoriaisToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using (FrmTutorial tutorial = new FrmTutorial())
+            {
+                tutorial.ShowDialog(this);
+            }
+        }
+
+        private void Tutorial_Click(object sender, EventArgs e)
+        {
+            using (FrmTutorial tutorial = new FrmTutorial())
+            {
+                tutorial.ShowDialog(this);
+            }
         }
     }
 }    

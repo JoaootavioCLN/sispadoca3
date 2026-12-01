@@ -14,5 +14,10 @@ namespace SisPadoca
         {
             InitializeComponent();
         }
+
+        private void BtnFechar_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
     }
 }

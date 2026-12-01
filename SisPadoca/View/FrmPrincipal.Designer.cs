@@ -57,6 +57,7 @@
             sairDoSistemaToolStripMenuItem = new ToolStripMenuItem();
             SstInfo = new StatusStrip();
             TssDataHora = new ToolStripStatusLabel();
+            TtsUsuario = new ToolStripStatusLabel();
             timer1 = new System.Windows.Forms.Timer(components);
             imageList1 = new ImageList(components);
             toolStrip1 = new ToolStrip();
@@ -64,7 +65,7 @@
             toolStripSeparator1 = new ToolStripSeparator();
             toolStripButton2 = new ToolStripButton();
             toolStripSeparator2 = new ToolStripSeparator();
-            toolStripButton3 = new ToolStripButton();
+            Tutorial = new ToolStripButton();
             toolStripSeparator3 = new ToolStripSeparator();
             toolStripButton4 = new ToolStripButton();
             toolStripSeparator4 = new ToolStripSeparator();
@@ -88,7 +89,6 @@
             toolStripButton13 = new ToolStripButton();
             toolStripSeparator14 = new ToolStripSeparator();
             toolStripButton14 = new ToolStripButton();
-            TtsUsuario = new ToolStripStatusLabel();
             menuStrip1.SuspendLayout();
             SstInfo.SuspendLayout();
             toolStrip1.SuspendLayout();
@@ -231,25 +231,26 @@
             // vídeosToolStripMenuItem
             // 
             vídeosToolStripMenuItem.Name = "vídeosToolStripMenuItem";
-            vídeosToolStripMenuItem.Size = new Size(140, 26);
+            vídeosToolStripMenuItem.Size = new Size(180, 26);
             vídeosToolStripMenuItem.Text = "Vídeos";
             // 
             // tutoriaisToolStripMenuItem
             // 
             tutoriaisToolStripMenuItem.Name = "tutoriaisToolStripMenuItem";
-            tutoriaisToolStripMenuItem.Size = new Size(140, 26);
+            tutoriaisToolStripMenuItem.Size = new Size(180, 26);
             tutoriaisToolStripMenuItem.Text = "Tutoriais";
+            tutoriaisToolStripMenuItem.Click += tutoriaisToolStripMenuItem_Click;
             // 
             // suporteToolStripMenuItem
             // 
             suporteToolStripMenuItem.Name = "suporteToolStripMenuItem";
-            suporteToolStripMenuItem.Size = new Size(140, 26);
+            suporteToolStripMenuItem.Size = new Size(180, 26);
             suporteToolStripMenuItem.Text = "Suporte";
             // 
             // sobreToolStripMenuItem
             // 
             sobreToolStripMenuItem.Name = "sobreToolStripMenuItem";
-            sobreToolStripMenuItem.Size = new Size(140, 26);
+            sobreToolStripMenuItem.Size = new Size(180, 26);
             sobreToolStripMenuItem.Text = "Sobre";
             // 
             // sairDoSistemaToolStripMenuItem
@@ -276,6 +277,13 @@
             TssDataHora.Size = new Size(157, 21);
             TssDataHora.Text = "toolStripStatusLabel1";
             // 
+            // TtsUsuario
+            // 
+            TtsUsuario.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            TtsUsuario.Name = "TtsUsuario";
+            TtsUsuario.Size = new Size(85, 21);
+            TtsUsuario.Text = "TssUsuario";
+            // 
             // timer1
             // 
             timer1.Enabled = true;
@@ -292,7 +300,7 @@
             // toolStrip1
             // 
             toolStrip1.ImageScalingSize = new Size(32, 32);
-            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripButton1, toolStripSeparator1, toolStripButton2, toolStripSeparator2, toolStripButton3, toolStripSeparator3, toolStripButton4, toolStripSeparator4, toolStripButton5, toolStripSeparator5, toolStripButton6, toolStripSeparator6, toolStripButton7, toolStripSeparator7, toolStripButton8, toolStripSeparator8, toolStripButton9, toolStripSeparator9, toolStripSeparator10, toolStripButton10, toolStripSeparator11, toolStripButton11, toolStripSeparator12, toolStripButton12, toolStripSeparator13, toolStripButton13, toolStripSeparator14, toolStripButton14 });
+            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripButton1, toolStripSeparator1, toolStripButton2, toolStripSeparator2, Tutorial, toolStripSeparator3, toolStripButton4, toolStripSeparator4, toolStripButton5, toolStripSeparator5, toolStripButton6, toolStripSeparator6, toolStripButton7, toolStripSeparator7, toolStripButton8, toolStripSeparator8, toolStripButton9, toolStripSeparator9, toolStripSeparator10, toolStripButton10, toolStripSeparator11, toolStripButton11, toolStripSeparator12, toolStripButton12, toolStripSeparator13, toolStripButton13, toolStripSeparator14, toolStripButton14 });
             toolStrip1.Location = new Point(0, 31);
             toolStrip1.Name = "toolStrip1";
             toolStrip1.Size = new Size(1370, 39);
@@ -329,14 +337,15 @@
             toolStripSeparator2.Name = "toolStripSeparator2";
             toolStripSeparator2.Size = new Size(6, 39);
             // 
-            // toolStripButton3
+            // Tutorial
             // 
-            toolStripButton3.DisplayStyle = ToolStripItemDisplayStyle.Image;
-            toolStripButton3.Image = (Image)resources.GetObject("toolStripButton3.Image");
-            toolStripButton3.ImageTransparentColor = Color.Magenta;
-            toolStripButton3.Name = "toolStripButton3";
-            toolStripButton3.Size = new Size(36, 36);
-            toolStripButton3.Text = "toolStripButton3";
+            Tutorial.DisplayStyle = ToolStripItemDisplayStyle.Image;
+            Tutorial.Image = (Image)resources.GetObject("Tutorial.Image");
+            Tutorial.ImageTransparentColor = Color.Magenta;
+            Tutorial.Name = "Tutorial";
+            Tutorial.Size = new Size(36, 36);
+            Tutorial.Text = "toolStripButton3";
+            Tutorial.Click += Tutorial_Click;
             // 
             // toolStripSeparator3
             // 
@@ -498,13 +507,6 @@
             toolStripButton14.Text = "Sair";
             toolStripButton14.Click += sairDoSistemaToolStripMenuItem_Click;
             // 
-            // TtsUsuario
-            // 
-            TtsUsuario.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            TtsUsuario.Name = "TtsUsuario";
-            TtsUsuario.Size = new Size(85, 21);
-            TtsUsuario.Text = "TssUsuario";
-            // 
             // FrmPrincipal
             // 
             AutoScaleDimensions = new SizeF(9F, 21F);
@@ -570,7 +572,7 @@
         private ToolStripSeparator toolStripSeparator1;
         private ToolStripButton toolStripButton2;
         private ToolStripSeparator toolStripSeparator2;
-        private ToolStripButton toolStripButton3;
+        private ToolStripButton Tutorial;
         private ToolStripSeparator toolStripSeparator3;
         private ToolStripButton toolStripButton4;
         private ToolStripSeparator toolStripSeparator4;

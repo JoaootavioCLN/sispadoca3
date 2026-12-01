@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SisPadoca")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9e1a33e7ee71a48d01fe0afdbb7094524da787a0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+88969b9086b52af0161bf5f94c1ba89798e14a95")]
 [assembly: System.Reflection.AssemblyProductAttribute("SisPadoca")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SisPadoca")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
